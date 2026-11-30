@@ -14,7 +14,7 @@ class HTMLNode:
         self.children = children
         self.props = props
 
-    def to_html(self) -> None:
+    def to_html(self) -> str:
         # To be overwritten by child classes
         raise NotImplementedError
 
@@ -29,3 +29,23 @@ class HTMLNode:
 
     def __repr__(self) -> str:
         return f'Tag: {self.tag},\n\nValue: {self.value},\n\nChildren: {self.children},\n\nProps: {self.props}'
+
+
+class LeafNode(HTMLNode):
+    def __init__(
+        self,
+        tag:     str | None,
+        value:   str | None,
+        props:   dict[str, str] | None   = None
+    ) -> None:
+        super().__init__(tag=tag, value=value, children=None, props=props)
+
+    def to_html(self) -> str:
+        if self.value is None:
+            raise ValueError("Leaf node has no value.")
+        if self.tag is None:
+            return self.value
+        return f"<{self.tag}{self.props_to_html()}>{self.value}</{self.tag}>"
+
+    def __repr__(self) -> str:
+        return f'Tag: {self.tag},\n\nValue: {self.value},\n\nProps: {self.props}'
