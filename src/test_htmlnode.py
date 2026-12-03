@@ -1,6 +1,6 @@
 import unittest
 
-from htmlnode import HTMLNode, LeafNode
+from htmlnode import HTMLNode, LeafNode, ParentNode
 
 
 class TestHTMLNode(unittest.TestCase):
@@ -53,3 +53,32 @@ class TestLeafNode(unittest.TestCase):
         html = node.to_html()
         expected = "<p test1=\"result1\" test2=\"result2\">click</p>"
         self.assertEqual(html, expected)
+
+class TestParentNode(unittest.TestCase):
+    def test_to_html_with_children(self):
+        child_node = LeafNode("span", "child")
+        parent_node = ParentNode("div", [child_node])
+        self.assertEqual(parent_node.to_html(), "<div><span>child</span></div>")
+
+    def test_to_html_with_grandchildren(self):
+        grandchild_node = LeafNode("b", "grandchild")
+        child_node = ParentNode("span", [grandchild_node])
+        parent_node = ParentNode("div", [child_node])
+        self.assertEqual(
+            parent_node.to_html(),
+            "<div><span><b>grandchild</b></span></div>",
+        )
+
+    def test_to_html_with_no_children(self):
+        with self.assertRaises(ValueError) as e:
+            parent_node = ParentNode("div", children=None)
+            parent_node.to_html()
+
+        self.assertEqual(str(e.exception), "Parent node has no children.")
+
+    def test_to_html_with_empty_children(self):
+        with self.assertRaises(ValueError) as e:
+            parent_node = ParentNode("div", children=[])
+            parent_node.to_html()
+
+        self.assertEqual(str(e.exception), "Parent node has no children.")
