@@ -49,3 +49,35 @@ def text_node_to_html_node(text_node: TextNode) -> LeafNode:
             return LeafNode(tag="a", value=text_node.text, props={"href": text_node.url if text_node.url is not None else ""})
         case TextType.IMAGE:
             return LeafNode(tag="img", value="", props={"src": text_node.url if text_node.url is not None else "", "alt": text_node.text})
+
+
+def split_nodes_delimiter(old_nodes: list[TextNode], delimiter: str, text_type: TextType) -> list[TextNode]:
+    new_nodes: list[TextNode] = []
+    for node in old_nodes:
+        # Only split TEXT nodes
+        if node.text_type != TextType.TEXT:
+            new_nodes.append(node)
+            continue
+
+        # Check if no delimiter found
+        if node.text.count(delimiter) == 0:
+            new_nodes.append(node)
+            continue
+
+        # Check each opening delimiter has a matching closing delimiter
+        if node.text.count(delimiter) % 2 == 1:
+            raise ValueError("Invalid markdown syntax. Each opening delimiter must have a matching closing delimiter.")
+
+        split_text: list[str] = node.text.split(sep=delimiter)
+
+        for i in range(len(split_text)):
+            # No need for empty strings
+            if split_text[i] == "":
+                continue
+            # for even values of i, text_type=TextType.TEXT
+            # for odd values, text_type=text_type
+            new_type: TextType = TextType.TEXT if i % 2 == 0 else text_type
+            new_node: TextNode = TextNode(text=split_text[i], text_type=new_type)
+            new_nodes.append(new_node)
+
+    return new_nodes
