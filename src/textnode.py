@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from enum import Enum
 
 from htmlnode import LeafNode
@@ -81,3 +82,15 @@ def split_nodes_delimiter(old_nodes: list[TextNode], delimiter: str, text_type: 
             new_nodes.append(new_node)
 
     return new_nodes
+
+
+def extract_markdown_images(text: str) -> list[tuple[str, str]]:
+    """Returns a list of tuples of all (alt text, URL) found in the markdown text."""
+    markdown_alt_text_and_url_pattern: str = r"!\[(.*?)\]\((.*?)\)"
+    return re.findall(markdown_alt_text_and_url_pattern, text)
+
+
+def extract_markdown_links(text: str) -> list[tuple[str, str]]:
+    """Returns a list of tuples of all (link text, URL) found in the markdown text."""
+    markdown_link_text_and_url_pattern: str = r"(?<!\!)\[(.*?)\]\((.*?)\)"
+    return re.findall(markdown_link_text_and_url_pattern, text)
