@@ -1,6 +1,6 @@
 import unittest
 
-from blocks import markdown_to_blocks
+from blocks import BlockType, block_to_block_type, markdown_to_blocks
 
 
 class TestMarkdownToBlocks(unittest.TestCase):
@@ -40,3 +40,37 @@ This is another paragraph.
                 "This is another paragraph."
             ],
         )
+
+
+class TestBlockToBlockType(unittest.TestCase):
+    def test_heading(self):
+        block = "###### Heading"
+        block_type = block_to_block_type(block)
+        self.assertEqual(block_type, BlockType.HEADING)
+
+    def test_code(self):
+        block = """```
+This is a code block.```"""
+        block_type = block_to_block_type(block)
+        self.assertEqual(block_type, BlockType.CODE)
+
+    def test_quote(self):
+        block = """>This is
+> a quote
+>block."""
+        block_type = block_to_block_type(block)
+        self.assertEqual(block_type, BlockType.QUOTE)
+
+    def test_unordered_list(self):
+        block = """- This is
+- an unordered
+- list block."""
+        block_type = block_to_block_type(block)
+        self.assertEqual(block_type, BlockType.UNORDERED_LIST)
+
+    def test_ordered_list(self):
+        block = """1. This is
+2. an ordered
+3. list block."""
+        block_type = block_to_block_type(block)
+        self.assertEqual(block_type, BlockType.ORDERED_LIST)
