@@ -6,6 +6,8 @@ from textnode import (
     extract_markdown_images,
     extract_markdown_links,
     split_nodes_delimiter,
+    split_nodes_image,
+    split_nodes_link,
 )
 
 
@@ -97,3 +99,103 @@ class TestExtractMarkdownLinks(unittest.TestCase):
             "This text has an ![image](image.com) and a [link](link.com)."
         )
         self.assertListEqual([("link", "link.com")], matches)
+
+
+class TestSplitNodesImage(unittest.TestCase):
+    def test_split_images(self):
+        node = TextNode(
+            "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png) and another ![second image](https://i.imgur.com/3elNhQu.png)",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_image([node])
+        self.assertListEqual(
+            [
+                TextNode("This is text with an ", TextType.TEXT),
+                TextNode("image", TextType.IMAGE, "https://i.imgur.com/zjjcJKZ.png"),
+                TextNode(" and another ", TextType.TEXT),
+                TextNode("second image", TextType.IMAGE, "https://i.imgur.com/3elNhQu.png"),
+            ],
+            new_nodes,
+        )
+
+    def test_split_images_no_image(self):
+        node = TextNode(
+            "This is text without an image.",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_image([node])
+        self.assertListEqual([node], new_nodes)
+
+
+    def test_split_images_no_image_with_link(self):
+        node = TextNode(
+            "This is text without an image but with a [link](link.com).",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_image([node])
+        self.assertListEqual([node], new_nodes)
+
+
+    def test_split_images_image_and_link(self):
+        node = TextNode(
+            "This is text with an ![image](image.com) and a [link](link.com).",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_image([node])
+        self.assertListEqual(
+            [
+                TextNode("This is text with an ", TextType.TEXT),
+                TextNode("image", TextType.IMAGE, "image.com"),
+                TextNode(" and a [link](link.com).", TextType.TEXT),
+            ],
+            new_nodes,
+        )
+
+
+class TestSplitNodesLink(unittest.TestCase):
+    def test_split_links(self):
+        node = TextNode(
+            "This is text with a [link](link.com) and another [link2](link2.com)",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_link([node])
+        self.assertListEqual(
+            [
+                TextNode("This is text with a ", TextType.TEXT),
+                TextNode("link", TextType.LINK, "link.com"),
+                TextNode(" and another ", TextType.TEXT),
+                TextNode("link2", TextType.LINK, "link2.com"),
+            ],
+            new_nodes,
+        )
+
+    def test_split_links_no_link(self):
+        node = TextNode(
+            "This is text without a link.",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_link([node])
+        self.assertListEqual([node], new_nodes)
+
+    def test_split_links_no_link_with_image(self):
+        node = TextNode(
+            "This is text without a link but with an ![image](image.com).",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_link([node])
+        self.assertListEqual([node], new_nodes)
+
+    def test_split_images_image_and_link(self):
+        node = TextNode(
+            "This is text with an ![image](image.com) and a [link](link.com).",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_link([node])
+        self.assertListEqual(
+            [
+                TextNode("This is text with an ![image](image.com) and a ", TextType.TEXT),
+                TextNode("link", TextType.LINK, "link.com"),
+                TextNode(".", TextType.TEXT),
+            ],
+            new_nodes,
+        )

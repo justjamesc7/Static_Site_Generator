@@ -94,3 +94,77 @@ def extract_markdown_links(text: str) -> list[tuple[str, str]]:
     """Returns a list of tuples of all (link text, URL) found in the markdown text."""
     markdown_link_text_and_url_pattern: str = r"(?<!\!)\[(.*?)\]\((.*?)\)"
     return re.findall(markdown_link_text_and_url_pattern, text)
+
+
+def split_nodes_image(old_nodes: list[TextNode]) -> list[TextNode]:
+    new_nodes: list[TextNode] = []
+    for node in old_nodes:
+        # Only split TEXT nodes
+        if node.text_type != TextType.TEXT:
+            new_nodes.append(node)
+            continue
+
+        images = extract_markdown_images(node.text)
+        if not images:
+            new_nodes.append(node)
+            continue
+
+        remaining_text: str = node.text
+        while images:
+            image = images.pop(0)
+            image_alt: str = image[0]
+            image_link: str = image[1]
+
+            sections: list[str] = remaining_text.split(f"![{image_alt}]({image_link})", maxsplit=1)
+            text_content: str = sections[0]
+            if text_content:
+                new_text_node = TextNode(text=text_content, text_type=TextType.TEXT)
+                new_nodes.append(new_text_node)
+
+            new_image_node = TextNode(text=image_alt, text_type=TextType.IMAGE, url=image_link)
+            new_nodes.append(new_image_node)
+
+            remaining_text = sections[1]
+
+        if remaining_text:
+            final_text_node = TextNode(text=remaining_text, text_type=TextType.TEXT)
+            new_nodes.append(final_text_node)
+
+    return new_nodes
+
+
+def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
+    new_nodes: list[TextNode] = []
+    for node in old_nodes:
+        # Only split TEXT nodes
+        if node.text_type != TextType.TEXT:
+            new_nodes.append(node)
+            continue
+
+        links = extract_markdown_links(node.text)
+        if not links:
+            new_nodes.append(node)
+            continue
+
+        remaining_text: str = node.text
+        while links:
+            link = links.pop(0)
+            link_text: str = link[0]
+            link_url: str = link[1]
+
+            sections: list[str] = remaining_text.split(f"[{link_text}]({link_url})", maxsplit=1)
+            text_content: str = sections[0]
+            if text_content:
+                new_text_node = TextNode(text=text_content, text_type=TextType.TEXT)
+                new_nodes.append(new_text_node)
+
+            new_link_node = TextNode(text=link_text, text_type=TextType.LINK, url=link_url)
+            new_nodes.append(new_link_node)
+
+            remaining_text = sections[1]
+
+        if remaining_text:
+            final_text_node = TextNode(text=remaining_text, text_type=TextType.TEXT)
+            new_nodes.append(final_text_node)
+
+    return new_nodes
