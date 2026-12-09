@@ -6,7 +6,7 @@ class HTMLNode:
         self,
         tag:      str | None              = None,
         value:    str | None              = None,
-        children: list[HTMLNode] | None   = None,
+        children: list[HTMLNode] | list[ParentNode] | list[LeafNode] | None   = None,
         props:    dict[str, str] | None   = None
     ) -> None:
         self.tag = tag
@@ -55,7 +55,7 @@ class ParentNode(HTMLNode):
     def __init__(
         self,
         tag:      str | None,
-        children: list[HTMLNode] | None,
+        children: list[HTMLNode] | list[ParentNode] | list[LeafNode] | None,
         props:    dict[str, str] | None   = None
     ) -> None:
         super().__init__(tag=tag, value=None, children=children, props=props)
