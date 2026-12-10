@@ -1,0 +1,51 @@
+import os
+import shutil
+
+from blocks import markdown_to_html_node
+
+
+def set_up_directory(path: str) -> None:
+    if os.path.exists(path):
+        shutil.rmtree(path)
+    os.mkdir(path)
+
+
+def recursive_copy(source: str, destination: str) -> None:
+    for name in os.listdir(source):
+        full_source_path = os.path.join(source, name)
+        full_destination_path = os.path.join(destination, name)
+        if os.path.isfile(full_source_path):
+            print(f"Copying {name} to {full_destination_path}.")
+            shutil.copy(full_source_path, full_destination_path)
+        else:
+            print(f"Copying directory {name} to {full_destination_path}.")
+            os.mkdir(full_destination_path)
+            recursive_copy(full_source_path, full_destination_path)
+
+
+def extract_title(markdown: str) -> str:
+    lines = markdown.split("\n")
+    h1_prefix = "# "
+    for line in lines:
+        if line[0:2] == h1_prefix:
+            return line[2:].strip()
+    raise ValueError("Markdown contains no h1 header.")
+
+
+def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
+    print(f"Generating page from {from_path} to {dest_path} using {template_path}")
+
+    with open(from_path, "r") as f:
+        markdown = f.read()
+    with open(template_path, "r") as t:
+        template = t.read()
+
+    html_node = markdown_to_html_node(markdown)
+    html = html_node.to_html()
+    title = extract_title(markdown)
+    html_with_title_and_content = template.replace("{{ Title }}", title).replace("{{ Content }}", html)
+
+    dest_dir = os.path.dirname(dest_path)
+    os.makedirs(dest_dir, exist_ok=True)
+    with open(dest_path, "w") as w:
+        w.write(html_with_title_and_content)
