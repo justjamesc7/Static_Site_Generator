@@ -49,3 +49,18 @@ def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
     os.makedirs(dest_dir, exist_ok=True)
     with open(dest_path, "w") as w:
         w.write(html_with_title_and_content)
+
+
+def generate_pages_recursive(dir_path_content: str, template_path: str, dest_dir_path: str) -> None:
+    for name in os.listdir(dir_path_content):
+        full_dir_path_content = os.path.join(dir_path_content, name)
+        full_dest_dir_path = os.path.join(dest_dir_path, name)
+        is_markdown: bool = name[-3:] == ".md"
+        if os.path.isfile(full_dir_path_content) and is_markdown:
+            dest_html_name = name.replace(".md", ".html")
+            file_full_dest_dir_path = os.path.join(dest_dir_path, dest_html_name)
+            generate_page(full_dir_path_content, template_path, file_full_dest_dir_path)
+        elif os.path.isfile(full_dir_path_content):
+            continue
+        else:
+            generate_pages_recursive(full_dir_path_content, template_path, full_dest_dir_path)
