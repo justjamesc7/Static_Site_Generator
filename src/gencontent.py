@@ -32,7 +32,7 @@ def extract_title(markdown: str) -> str:
     raise ValueError("Markdown contains no h1 header.")
 
 
-def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
+def generate_page(base_path: str, from_path: str, template_path: str, dest_path: str) -> None:
     print(f"Generating page from {from_path} to {dest_path} using {template_path}")
 
     with open(from_path, "r") as f:
@@ -45,13 +45,21 @@ def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
     title = extract_title(markdown)
     html_with_title_and_content = template.replace("{{ Title }}", title).replace("{{ Content }}", html)
 
+    html_with_title_content_and_base_path = html_with_title_and_content.replace(
+        "href=\"/",
+        f"href=\"{base_path}"
+    ).replace(
+        "src=\"/",
+        f"src=\"{base_path}"
+    )
+
     dest_dir = os.path.dirname(dest_path)
     os.makedirs(dest_dir, exist_ok=True)
     with open(dest_path, "w") as w:
-        w.write(html_with_title_and_content)
+        w.write(html_with_title_content_and_base_path)
 
 
-def generate_pages_recursive(dir_path_content: str, template_path: str, dest_dir_path: str) -> None:
+def generate_pages_recursive(base_path: str, dir_path_content: str, template_path: str, dest_dir_path: str) -> None:
     for name in os.listdir(dir_path_content):
         full_dir_path_content = os.path.join(dir_path_content, name)
         full_dest_dir_path = os.path.join(dest_dir_path, name)
@@ -59,8 +67,8 @@ def generate_pages_recursive(dir_path_content: str, template_path: str, dest_dir
         if os.path.isfile(full_dir_path_content) and is_markdown:
             dest_html_name = name.replace(".md", ".html")
             file_full_dest_dir_path = os.path.join(dest_dir_path, dest_html_name)
-            generate_page(full_dir_path_content, template_path, file_full_dest_dir_path)
+            generate_page(base_path, full_dir_path_content, template_path, file_full_dest_dir_path)
         elif os.path.isfile(full_dir_path_content):
             continue
         else:
-            generate_pages_recursive(full_dir_path_content, template_path, full_dest_dir_path)
+            generate_pages_recursive(base_path, full_dir_path_content, template_path, full_dest_dir_path)
